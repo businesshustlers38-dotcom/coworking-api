@@ -2,6 +2,7 @@ import express from 'express';
 import logger from './middleware/logger.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { connectDB } from './config/db.js';  
+import authRoutes from './routes/authRoutes.js';
 const app = express();
 
 app.use(logger);
@@ -11,6 +12,7 @@ app.get('/', (req, res) => {
   res.json({ message: 'Coworking API körs' });
 });
 
+app.use(authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
