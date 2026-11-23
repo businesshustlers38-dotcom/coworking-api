@@ -3,6 +3,7 @@ import logger from './middleware/logger.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { connectDB } from './config/db.js';  
 import authRoutes from './routes/authRoutes.js';
+import roomRoutes from './routes/roomRoutes.js';
 const app = express();
 
 app.use(logger);
@@ -13,6 +14,8 @@ app.get('/', (req, res) => {
 });
 
 app.use(authRoutes);
+
+app.use('/rooms', roomRoutes)
 
 app.use(notFound);
 app.use(errorHandler);
