@@ -1,3 +1,4 @@
+import { notify } from '../socket.js';
 import Booking from '../models/Booking.js';
 import Room from '../models/Room.js';
 
@@ -35,6 +36,7 @@ export async function createBooking(req, res) {
   if (conflict) return res.status(409).json({ error: 'Rummet är redan bokat den tiden' });
 
   const booking = await Booking.create({ roomId, userId: req.user.id, startTime: start, endTime: end });
+  notify(booking.userId.toString(), 'booking:created', booking);
   res.status(201).json(booking);
 }
 
@@ -72,6 +74,7 @@ export async function updateBooking(req, res) {
   booking.startTime = start;
   booking.endTime = end;
   await booking.save();
+  notify(booking.userId.toString(), 'booking:updated', booking);
   res.json(booking);
 }
 
@@ -82,5 +85,6 @@ export async function deleteBooking(req, res) {
     return res.status(403).json({ error: 'Du får bara ta bort dina egna bokningar' });
   }
   await booking.deleteOne();
+  notify(booking.userId.toString(), 'booking:deleted', { id: booking._id });
   res.status(204).end();
 }

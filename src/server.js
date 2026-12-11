@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import { initSocket } from './socket.js';
 import express from 'express';
 import logger from './middleware/logger.js';
 import { notFound, errorHandler } from './middleware/errors.js';
@@ -22,9 +24,11 @@ app.use(notFound);
 app.use(errorHandler);
 
 
-const port = process.env.PORT || 3000; 
+const port = process.env.PORT || 3000;
+const httpServer = createServer(app);
+initSocket(httpServer);
 
-await connectDB();                                 
-app.listen(port, () => {                           
+await connectDB();
+httpServer.listen(port, () => {
   console.log(`Servern körs på http://localhost:${port}`);
 });
