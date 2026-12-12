@@ -2,7 +2,7 @@
 
 Backend för en bokningsplattform för en coworking space. Användare kan registrera sig, logga in och boka rum. Administratörer hanterar rum, användare och alla bokningar.
 
-**Live:** [Render-URL läggs in här]
+**Live:** https://DIN-URL.onrender.com
 
 **Obs:** Appen körs på Renders gratisnivå och somnar efter 15 minuters inaktivitet. Första anropet efter vila kan ta ungefär en minut.
 
