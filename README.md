@@ -2,7 +2,7 @@
 
 Backend för en bokningsplattform för en coworking space. Användare kan registrera sig, logga in och boka rum. Administratörer hanterar rum, användare och alla bokningar.
 
-**Live:** https://DIN-URL.onrender.com
+**Live:** https://coworking-api-o5mv.onrender.com
 
 **Obs:** Appen körs på Renders gratisnivå och somnar efter 15 minuters inaktivitet. Första anropet efter vila kan ta ungefär en minut.
 
@@ -109,11 +109,46 @@ Tider anges i ISO-format, t.ex. `2026-12-20T09:00:00Z`.
 | 409 | konflikt (upptaget användarnamn, dubbelbokning) |
 | 500 | serverfel (detaljer loggas bara på servern) |
 
+## Realtidsnotifieringar (socket.io)
+
+Klienten ansluter med socket.io och skickar sin JWT vid anslutning:
+
+```js
+io(API_URL, { auth: { token } });
+```
+
+Servern verifierar token (samma kontroll som API:et). Varje användare går med i rummet `user:<id>`, och admins går dessutom med i rummet `admins`.
+
+| Händelse | Skickas när | Till |
+|---|---|---|
+| `booking:created` | en bokning skapas | bokningens ägare + alla admins |
+| `booking:updated` | en bokning ändras | bokningens ägare + alla admins |
+| `booking:deleted` | en bokning tas bort | bokningens ägare + alla admins |
+
+**Testa själv** (i en egen terminal):
+
+```bash
+node scripts/listen.js <användarnamn> <lösenord>
+# mot live-servern:
+API_URL=<live-URL> node scripts/listen.js <användarnamn> <lösenord>
+```
+
+Skapa sedan en bokning i en annan terminal eller i Postman. Händelsen skrivs ut direkt i lyssnarens terminal.
+
 ## Loggning och felhantering
 
 - Varje förfrågan loggas (metod + URL)
 - En central `errorHandler` gör om valideringsfel till 400 och loggar oväntade fel på servern, utan att visa detaljer för klienten
 
-## Ej implementerat
+## Säkerhet
 
-[Uppdateras innan inlämning.]
+- Lösenord hashas med bcrypt, aldrig i klartext
+- `userId` i en bokning sätts från token, aldrig från request body
+- `populate` hämtar bara `username`, aldrig lösenordshashen
+- Hemligheter (`MONGODB_URI`, `JWT_SECRET`) ligger i `.env` lokalt och som miljövariabler på Render, aldrig i git
+- Atlas IP Access List tillåter `0.0.0.0/0`, eftersom Renders gratisnivå saknar fasta IP-adresser; skyddet ligger i databasanvändarens lösenord
+
+## Ej implementerat / kända brister
+
+- **Redis-caching** av `GET /rooms` hann inte implementeras
+- `npm audit` visar kända sårbarheter i indirekta beroenden. De har inte åtgärdats med `npm audit fix --force`, eftersom det kan ge brytande versionsbyten
